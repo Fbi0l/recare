@@ -8,7 +8,7 @@ Protótipo acadêmico de educação e autocuidado para profissionais de enfermag
 - Sem back-end e sem banco: tudo fica na memória da aba e some ao recarregar (regra do produto, descrita na tela Privacidade).
 - Dados guardados no aparelho (só sinais, nada pessoal): `localStorage['recare-welcome-seen']` ("já viu a apresentação") e `localStorage['recare-install-dismissed']` (quando a pessoa tocou em "Agora não" no aviso de instalação; volta a aparecer após 7 dias).
 - PWA: `manifest.webmanifest` + `sw.js` (funciona offline). Fontes hospedadas no próprio app.
-- Produção: https://recare-murex.vercel.app (Vercel, ligado ao GitHub Fbi0l/recare; push na main publica sozinho).
+- Produção: https://re-care.vercel.app (também responde em recare-murex.vercel.app; Vercel, ligado ao GitHub Fbi0l/recare; push na main publica sozinho).
 - Hospedagem: qualquer host estático com fallback de rotas para `index.html` (Cloudflare Pages, Netlify, Vercel ou GitHub Pages; arquivos `_redirects`, `_headers`, `vercel.json` e `404.html` já incluídos). Precisa estar na raiz do domínio (os caminhos começam com `/`).
 
 ## Estrutura de pastas
