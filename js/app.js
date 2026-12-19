@@ -4,7 +4,7 @@ import { estado, definirRenderizador, trocarDeTela, atualizar } from './estado.j
 import { definirNavegacao, secaoAtual } from './rotas.js';
 import { SECOES, telaInicio, boasVindasVista } from './telas.js';
 import { TITULOS } from './dados.js';
-import { prepararInstalacao, estaInstalado } from './instalar.js';
+import { prepararInstalacao, estaInstalado, agendarAvisoDeInstalacao, AvisoInstalacao } from './instalar.js';
 
 const TITULOS_SECOES = { ...TITULOS, instalar: 'Instalar o re:care' };
 
@@ -51,7 +51,9 @@ function Layout(atual, conteudo) {
           BotaoSecao({ section: 'limites', variant: 'link', className: 'footer-link' }, 'Conheça os limites ', Icone('arrow-up-right'))))),
     h('nav', { class: 'bottom-nav', 'aria-label': 'Navegação principal' },
       MENU.map(({ title, section, icon }) => Link({ to: rota(section), className: classesBotao('ghost', `bottom-item ${atual === section ? 'active' : ''}`) },
-        Icone(icon), h('span', null, title)))));
+        Icone(icon), h('span', null, title)))),
+    // Novo no clone: aviso de instalação que aparece ao abrir o link no celular.
+    AvisoInstalacao(atual));
 }
 
 /* Correção: página não encontrada em português, no visual do app. */
@@ -146,6 +148,7 @@ window.addEventListener('popstate', () => renderizar());
 if (!history.state) history.replaceState({ n: 0 }, '', location.href);
 ligarEventos(raiz);
 prepararInstalacao();
+agendarAvisoDeInstalacao();
 window.matchMedia('(display-mode: standalone)').addEventListener?.('change', atualizar);
 renderizar({ novaTela: true });
 

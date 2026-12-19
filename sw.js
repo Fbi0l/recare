@@ -1,6 +1,6 @@
 // Service worker do re:care: deixa o app funcionando offline.
 // Ao publicar uma mudança, aumente VERSAO para os aparelhos baixarem os arquivos novos.
-const VERSAO = 'recare-v1';
+const VERSAO = 'recare-v2';
 
 const ARQUIVOS = [
   '/',

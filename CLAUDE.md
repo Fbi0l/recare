@@ -6,8 +6,9 @@ Protótipo acadêmico de educação e autocuidado para profissionais de enfermag
 ## Stack
 - Front-end: HTML, CSS e JavaScript puro em módulos ES (sem framework, sem build).
 - Sem back-end e sem banco: tudo fica na memória da aba e some ao recarregar (regra do produto, descrita na tela Privacidade).
-- Único dado guardado no aparelho: `localStorage['recare-welcome-seen']` ("já viu a apresentação").
+- Dados guardados no aparelho (só sinais, nada pessoal): `localStorage['recare-welcome-seen']` ("já viu a apresentação") e `localStorage['recare-install-dismissed']` (quando a pessoa tocou em "Agora não" no aviso de instalação; volta a aparecer após 7 dias).
 - PWA: `manifest.webmanifest` + `sw.js` (funciona offline). Fontes hospedadas no próprio app.
+- Produção: https://recare-murex.vercel.app (Vercel, ligado ao GitHub Fbi0l/recare; push na main publica sozinho).
 - Hospedagem: qualquer host estático com fallback de rotas para `index.html` (Cloudflare Pages, Netlify, Vercel ou GitHub Pages; arquivos `_redirects`, `_headers`, `vercel.json` e `404.html` já incluídos). Precisa estar na raiz do domínio (os caminhos começam com `/`).
 
 ## Estrutura de pastas
@@ -21,7 +22,7 @@ Protótipo acadêmico de educação e autocuidado para profissionais de enfermag
 /js/app.js             layout, roteador, títulos, registro do service worker
 /js/ui.js              h() (cria elementos), morph() (atualiza só o que mudou), Botao, Link, Icone, Mascote, Cabecalho, Aviso
 /js/telas.js           uma função por tela; mapa SECOES no fim
-/js/instalar.js        tela e lógica de instalação (Android, iOS, PC)
+/js/instalar.js        tela Instalar + aviso automático no celular (Android, iPhone, navegador de outro app)
 /js/estado.js          estado em memória + estado local da tela aberta
 /js/rotas.js           navegar() e leitura da seção pelo endereço
 /js/dados.js           textos (tópicos, perguntas, níveis, sons…) copiados do original

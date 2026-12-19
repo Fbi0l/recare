@@ -31,6 +31,16 @@ export function plataforma() {
   return 'pc';
 }
 
+/** Navegador dentro de outro app (Instagram, Facebook, leitor de QR…), que não deixa instalar. */
+function navegadorEmbutido() {
+  return /FBAN|FBAV|Instagram|Line\/|LinkedInApp|Snapchat|TikTok|; wv\)|GSA\//.test(navigator.userAgent);
+}
+
+/** No iPhone, só o Safari mostra "Adicionar à Tela de Início" de forma garantida. */
+function iosForaDoSafari() {
+  return /CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent) || navegadorEmbutido();
+}
+
 async function instalarAgora() {
   if (!pedidoDeInstalacao) return;
   pedidoDeInstalacao.prompt();
@@ -40,7 +50,7 @@ async function instalarAgora() {
   atualizar();
 }
 
-const CARTOES = {
+export const CARTOES = {
   android: {
     eyebrow: 'ANDROID', titulo: 'Celular ou tablet Android', icone: 'smartphone',
     passos: [
@@ -98,4 +108,80 @@ export function telaInstalar() {
       !jaInstalado && pedidoDeInstalacao && Botao({ onClick: instalarAgora }, Icone('download'), 'Instalar agora')),
     !jaInstalado && h('div', { class: 'resource-grid' }, ordem.map((p, i) => cartao(p, i === 0))),
     Aviso('Instalado ou no navegador, o re:care funciona do mesmo jeito: seus registros ficam apenas nesta sessão e não são enviados a nenhum servidor.'));
+}
+
+/* ---------- Aviso automático ao abrir o link no celular ---------- */
+
+const CHAVE_DISPENSA = 'recare-install-dismissed';
+const DIAS_PARA_LEMBRAR = 7;
+let avisoPronto = false;
+let avisoFechado = false;
+
+function dispensadoRecentemente() {
+  try {
+    const quando = Number(localStorage.getItem(CHAVE_DISPENSA) || 0);
+    return Date.now() - quando < DIAS_PARA_LEMBRAR * 864e5;
+  } catch { return false; }
+}
+
+/** Mostra o aviso logo depois da abertura (o splash leva 2,2 s). */
+export function agendarAvisoDeInstalacao() {
+  if (plataforma() === 'pc' || estaInstalado() || dispensadoRecentemente()) return;
+  setTimeout(() => {
+    avisoPronto = true;
+    atualizar();
+    requestAnimationFrame(() => document.querySelector('.install-sheet h2')?.focus());
+  }, 2600);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && avisoPronto && !avisoFechado) fecharAviso(); });
+}
+
+function fecharAviso() {
+  avisoFechado = true;
+  try { localStorage.setItem(CHAVE_DISPENSA, String(Date.now())); } catch { /* ignora */ }
+  atualizar();
+}
+
+function passosDoAviso(plat) {
+  if (navegadorEmbutido()) {
+    return [
+      ['Toque no menu ', 'ellipsis-vertical', ' deste aplicativo.'],
+      [plat === 'ios' ? 'Escolha “Abrir no Safari”.' : 'Escolha “Abrir no navegador” ou “Abrir no Chrome”.'],
+      ['Lá, siga o passo a passo de instalação que vai aparecer.'],
+    ];
+  }
+  if (plat === 'ios') {
+    return [
+      ...(iosForaDoSafari() ? [['Se não encontrar a opção abaixo, abra este link no Safari.']] : []),
+      ['Toque em Compartilhar ', 'share', iosForaDoSafari() ? ' no navegador.' : ' na barra do Safari.'],
+      ['Toque em “Adicionar à Tela de Início” ', 'square-plus', '.'],
+      ['Toque em “Adicionar”.'],
+    ];
+  }
+  return [
+    ['Toque no menu ', 'ellipsis-vertical', ' do navegador.'],
+    ['Escolha “Instalar app” ou “Adicionar à tela inicial”.'],
+    ['Confirme em “Instalar”.'],
+  ];
+}
+
+export function AvisoInstalacao(secao) {
+  const plat = plataforma();
+  if (!avisoPronto || avisoFechado || secao === 'instalar' || plat === 'pc' || estaInstalado()) return null;
+  const podeInstalarDireto = !!pedidoDeInstalacao && !navegadorEmbutido();
+  const passos = passosDoAviso(plat);
+
+  return h('div', { class: 'install-overlay', onClick: (e) => { if (e.target === e.currentTarget) fecharAviso(); } },
+    h('section', { class: 'install-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'install-title' },
+      h('span', { class: 'install-grabber', 'aria-hidden': 'true' }),
+      h('img', { class: 'install-app-icon', src: '/icons/icon-192.png', alt: '', width: 56, height: 56 }),
+      h('span', { class: 'eyebrow' }, 'INSTALE NO SEU CELULAR'),
+      h('h2', { id: 'install-title', tabindex: '-1' }, 'Tenha o re:care na sua tela inicial'),
+      h('p', null, 'Abre com um toque, em tela cheia e até sem internet. Sem loja de aplicativos e sem cadastro.'),
+      podeInstalarDireto
+        ? Botao({ className: 'install-sheet-main', onClick: async () => { await instalarAgora(); fecharAviso(); } }, Icone('download'), 'Instalar agora')
+        : h('ol', { class: 'install-steps' },
+          passos.map((partes) => h('li', null, partes.map((p, i) => (i % 2 === 1 ? Icone(p, { size: 15 }) : p))))),
+      h('div', { class: 'install-sheet-actions' },
+        Botao({ variant: 'ghost', onClick: fecharAviso }, 'Agora não'),
+        !podeInstalarDireto && Botao({ variant: 'outline', onClick: fecharAviso }, 'Entendi'))));
 }
