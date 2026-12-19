@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "re:care — Um espaço para você também",
+  "short_name": "re:care",
+  "description": "Protótipo acadêmico de educação e autocuidado para profissionais de enfermagem.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f9fbf9",
+  "theme_color": "#f9fbf9",
+  "categories": ["health", "education", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Fazer meu check-in", "short_name": "Check-in", "url": "/cuidado/check-in", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pausa para mim", "short_name": "Pausa", "url": "/cuidado/pausa", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Preciso de ajuda", "short_name": "Ajuda", "url": "/cuidado/ajuda", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
